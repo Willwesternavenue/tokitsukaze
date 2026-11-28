@@ -17,7 +17,14 @@ export async function POST(req: Request) {
   if (!project || !chapter || !section) {
     return NextResponse.json({ error: "必要なデータが不足しています。" }, { status: 400 });
   }
-  if (!project.interviewNotes?.trim()) {
+  // 入力素材の必須チェックはジャンルで異なる。
+  // 翻訳モードは原文（section.sourceText）が素材で、取材メモは使わない。
+  // それ以外は従来どおり取材メモ（interviewNotes）を素材とする。
+  if (project.genre === "translation") {
+    if (!section.sourceText?.trim()) {
+      return NextResponse.json({ error: "原文が空です。" }, { status: 400 });
+    }
+  } else if (!project.interviewNotes?.trim()) {
     return NextResponse.json({ error: "取材メモが空です。" }, { status: 400 });
   }
 
